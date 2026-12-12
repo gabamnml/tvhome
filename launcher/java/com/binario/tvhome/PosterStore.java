@@ -42,8 +42,7 @@ final class PosterStore {
     private final SharedPreferences prefs;
     private final Handler ui = new Handler(Looper.getMainLooper());
     private final File dir, staging, old;
-    private volatile boolean fetching;
-    private volatile boolean cancelled;
+    private volatile boolean cancelled;   // this store's run only
 
     PosterStore(Context context) {
         this.ctx = context.getApplicationContext();
@@ -69,11 +68,14 @@ final class PosterStore {
     /** Fetches a new set if the current one is a day old. Safe to call every minute. */
     void refreshIfStale(final Runnable onNewSet) {
         if (!ctx.getResources().getBoolean(R.bool.posters_enabled)) return;
-        if (fetching) return;
-        if (!PosterRules.isStale(prefs.getLong("at", 0L), System.currentTimeMillis())) return;
+        long now = System.currentTimeMillis();
+        if (!PosterRules.isStale(prefs.getLong("at", 0L), now)) return;
+        if (!PosterRules.mayAttempt(prefs.getLong("attempt_at", 0L), now)) return;
         if (!Net.online(ctx)) return;
+        // Process-wide: a previous dream's fetch may still be finishing.
+        if (!PosterRules.tryBeginFetch()) return;
 
-        fetching = true;
+        prefs.edit().putLong("attempt_at", now).apply();
         cancelled = false;
         new Thread(new Runnable() {
             @Override public void run() {
@@ -84,7 +86,7 @@ final class PosterStore {
                     Log.d(TAG, "refresh failed, keeping the old set: " + t);
                 } finally {
                     deleteTree(staging);
-                    fetching = false;
+                    PosterRules.endFetch();
                 }
                 if (swapped) ui.post(onNewSet);
             }

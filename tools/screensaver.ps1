@@ -83,14 +83,27 @@ switch ($Action) {
     'off' {
         $before = Get-All
         if (Test-Path $PREV) {
+            $saved = [ordered]@{}
             foreach ($line in Get-Content $PREV) {
                 $k, $v = $line -split "`t", 2
                 if (-not $k) { continue }
+                $saved[$k] = $v
                 if ($v -eq 'null' -or -not $v) {
                     Sh "settings delete secure $k" | Out-Null
                 } else {
                     Sh "settings put secure $k $v" | Out-Null
                 }
+            }
+            # Sh doesn't see adb failures, and ADB over Wi-Fi drops. Only give up
+            # the backup once the TV really reports every original value back.
+            $now = Get-All
+            $wrong = @($saved.Keys | Where-Object {
+                $want = if (-not $saved[$_]) { 'null' } else { $saved[$_] }
+                $now[$_] -ne $want
+            })
+            if ($wrong.Count) {
+                Show-Change $before $now
+                throw "not restored: $($wrong -join ', ') - kept $PREV, run 'off' again"
             }
             Remove-Item $PREV
         } else {

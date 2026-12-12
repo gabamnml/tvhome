@@ -39,6 +39,10 @@ public final class PosterRulesTest {
         tileIndexEmpty();
         apiUrlHasRequiredParams();
         apiUrlAppendsContinue();
+        apiUrlSortsNewestFirst();
+        failedAttemptBacksOff();
+        fetchGateIsProcessWide();
+        driftKeepsMovingAfterDays();
         System.out.println("PASS (" + checks + " checks)");
     }
 
@@ -132,6 +136,37 @@ public final class PosterRulesTest {
     static void apiUrlAppendsContinue() {
         String suffix = "&gcmcontinue=abc&continue=gcmcontinue%7C%7C";
         check(PosterRules.apiUrl("Category:X", suffix).endsWith(suffix), "continue appended");
+    }
+
+    /** Spec: gcmsort=timestamp&gcmdir=desc, so each day draws from recent additions, not A-Z. */
+    static void apiUrlSortsNewestFirst() {
+        String u = PosterRules.apiUrl("Category:X", null);
+        check(u.contains("gcmsort=timestamp") && u.contains("gcmdir=desc"), "sorted newest first: " + u);
+    }
+
+    /** A failed refresh must not be retried every minute. */
+    static void failedAttemptBacksOff() {
+        long now = 100L * 3600 * 1000;
+        long min = 60L * 1000;
+        check(PosterRules.mayAttempt(0, now), "never attempted may attempt");
+        check(!PosterRules.mayAttempt(now - 5 * min, now), "5 min after an attempt: wait");
+        check(PosterRules.mayAttempt(now - PosterRules.RETRY_MS, now), "after RETRY_MS: try again");
+    }
+
+    /** Two dream instances in one process must never fetch at the same time. */
+    static void fetchGateIsProcessWide() {
+        check(PosterRules.tryBeginFetch(), "first fetch begins");
+        check(!PosterRules.tryBeginFetch(), "second fetch refused while first runs");
+        PosterRules.endFetch();
+        check(PosterRules.tryBeginFetch(), "fetch begins again after the first ended");
+        PosterRules.endFetch();
+    }
+
+    /** A float offset stops advancing after ~5 days at a few px/s. */
+    static void driftKeepsMovingAfterDays() {
+        double sixDays = 1080.0 / 240.0 * 6 * 24 * 3600;   // px after 6 days
+        double next = PosterRules.drift(sixDays, 16_666_667L, 1080);
+        check(next > sixDays, "drift still advances after 6 days");
     }
 
     private PosterRulesTest() { }

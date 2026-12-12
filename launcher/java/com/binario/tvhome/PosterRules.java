@@ -7,6 +7,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Random;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Every decision the poster screensaver makes that doesn't need Android:
@@ -19,6 +20,10 @@ final class PosterRules {
     static final int MAX_POSTERS = 40;
     static final int YEARS_BACK = 2;
     static final long TTL_MS = 24L * 60L * 60L * 1000L;
+    static final long RETRY_MS = 2L * 60L * 60L * 1000L;
+    static final double SCREEN_SECONDS = 240.0;          // one screen height of drift
+
+    private static final AtomicBoolean FETCHING = new AtomicBoolean();
 
     private static final String CATEGORY = "Category:";
 
@@ -63,6 +68,37 @@ final class PosterRules {
         return fetchedAtMs <= 0 || nowMs - fetchedAtMs >= TTL_MS;
     }
 
+    /**
+     * A failed refresh doesn't update the 24 h timestamp, and the screensaver
+     * asks every minute. This keeps a failing Wikipedia (429, 5xx, everything
+     * filtered out) from being hit 60 times an hour.
+     */
+    static boolean mayAttempt(long lastAttemptMs, long nowMs) {
+        return lastAttemptMs <= 0 || nowMs - lastAttemptMs >= RETRY_MS;
+    }
+
+    /**
+     * One fetch per process. Each dream gets a fresh PosterStore, but they
+     * all share the same cache directories: a quick stop/start must not let
+     * two fetches write into one staging folder.
+     */
+    static boolean tryBeginFetch() {
+        return FETCHING.compareAndSet(false, true);
+    }
+
+    static void endFetch() {
+        FETCHING.set(false);
+    }
+
+    /**
+     * Mosaic scroll position after dtNanos: one view height every
+     * SCREEN_SECONDS. A double, because a float offset stops advancing after
+     * a few days of drifting at a few pixels a second.
+     */
+    static double drift(double offsetPx, long dtNanos, int viewHeight) {
+        return offsetPx + dtNanos / 1e9 * viewHeight / SCREEN_SECONDS;
+    }
+
     static <T> List<T> pickRandom(List<T> items, int max, Random rnd) {
         List<T> copy = new ArrayList<T>(items);
         Collections.shuffle(copy, rnd);
@@ -85,6 +121,7 @@ final class PosterRules {
     static String apiUrl(String category, String continueParams) {
         String url = "https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2"
                 + "&generator=categorymembers&gcmtype=page&gcmlimit=20"
+                + "&gcmsort=timestamp&gcmdir=desc"
                 + "&gcmtitle=" + encode(category)
                 + "&prop=pageimages%7Ccategories"
                 + "&piprop=thumbnail&pithumbsize=300&pilicense=any"

@@ -33,7 +33,6 @@ final class PosterWallView extends View {
     private static final int COLS = 7;
     private static final int GAP_DP = 14;
     private static final float ASPECT = 1.5f;            // posters are 2:3
-    private static final float SCREEN_SECONDS = 240f;    // one screen height of drift
     private static final int DECODE_WIDTH_PX = 270;
 
     private final Paint tilePaint = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG);
@@ -45,7 +44,7 @@ final class PosterWallView extends View {
 
     private List<Bitmap> active = new ArrayList<Bitmap>();
     private float gap, tileW, tileH, pitch;
-    private float offset;                 // px scrolled so far
+    private double offset;                // px scrolled so far; double, see PosterRules.drift
     private long lastFrameNanos;
     private boolean running, oddFrame;
     private int decodeGeneration;
@@ -53,7 +52,7 @@ final class PosterWallView extends View {
     private final Choreographer.FrameCallback frame = new Choreographer.FrameCallback() {
         @Override public void doFrame(long now) {
             if (!running) return;
-            if (lastFrameNanos != 0) offset += (now - lastFrameNanos) / 1e9f * getHeight() / SCREEN_SECONDS;
+            if (lastFrameNanos != 0) offset = PosterRules.drift(offset, now - lastFrameNanos, getHeight());
             lastFrameNanos = now;
             // 30 fps is plenty at a few pixels a second, and halves the cost.
             oddFrame = !oddFrame;
@@ -154,7 +153,7 @@ final class PosterWallView extends View {
                 }
                 for (int c = 0; c < COLS; c++) {
                     float left = gap + c * (tileW + gap);
-                    float top = r * pitch - offset + ((c & 1) == 1 ? pitch / 2f : 0f);
+                    float top = (float) (r * (double) pitch - offset) + ((c & 1) == 1 ? pitch / 2f : 0f);
                     if (top > h || top + tileH < 0) continue;
                     dst.set(left, top, left + tileW, top + tileH);
                     canvas.drawBitmap(row[c], null, dst, tilePaint);
