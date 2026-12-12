@@ -9,7 +9,6 @@ import android.content.SharedPreferences;
 import android.graphics.Rect;
 import android.os.Bundle;
 import android.provider.Settings;
-import android.text.format.DateFormat;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
@@ -23,12 +22,10 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
-import java.util.Locale;
 
 public final class HomeActivity extends Activity {
 
@@ -557,15 +554,8 @@ public final class HomeActivity extends Activity {
 
     private void updateClock() {
         Date now = new Date();
-        Locale locale = Locale.getDefault();
-
-        // SimpleDateFormat, not android.text.format.DateFormat.format(): the
-        // latter silently dropped the AM/PM marker from "h:mm a" on this box,
-        // leaving an ambiguous "7:38" at half past seven in the evening.
-        String timePattern = DateFormat.is24HourFormat(this) ? "HH:mm" : "h:mm a";
-        clockView.setText(new SimpleDateFormat(timePattern, locale).format(now));
-        dateView.setText(new SimpleDateFormat(
-                DateFormat.getBestDateTimePattern(locale, "EEEEdMMMM"), locale).format(now));
+        clockView.setText(ClockText.time(this, now));
+        dateView.setText(ClockText.date(now));
 
         Calendar cal = Calendar.getInstance();
         cal.setTime(now);
@@ -583,11 +573,8 @@ public final class HomeActivity extends Activity {
             weatherBlock.setVisibility(View.GONE);
             return;
         }
-        int desc = Weather.describe(w.code);
-        wxNow.setText(desc == 0
-                ? getString(R.string.wx_temp_only, Math.round(w.temp))
-                : getString(R.string.wx_now, Math.round(w.temp), getString(desc)));
-        wxRange.setText(getString(R.string.wx_max_min, Math.round(w.max), Math.round(w.min)));
+        wxNow.setText(ClockText.weatherNow(this, w));
+        wxRange.setText(ClockText.weatherRange(this, w));
         weatherBlock.setVisibility(View.VISIBLE);
     }
 
