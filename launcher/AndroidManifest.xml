@@ -48,5 +48,20 @@
             </intent-filter>
         </activity>
 
+        <!-- The screensaver: clock and weather over drifting indie-film posters.
+             BIND_DREAM_SERVICE protects the service (only the system may bind
+             it); it is not a permission this app holds. Turn it on with
+             tools\screensaver.ps1 on, or pick it in Settings > Screen saver. -->
+        <service
+            android:name=".PosterDream"
+            android:exported="true"
+            android:label="@string/screensaver_name"
+            android:permission="android.permission.BIND_DREAM_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.dreams.DreamService" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </service>
+
     </application>
 </manifest>

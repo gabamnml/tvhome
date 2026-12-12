@@ -28,4 +28,7 @@
     <string name="wx_snow">Snow</string>
     <string name="wx_snow_showers">Snow showers</string>
     <string name="wx_thunderstorm">Thunderstorm</string>
+
+    <!-- Shown only in Android's Settings > Screen saver list, never on screen. -->
+    <string name="screensaver_name">TV Home posters</string>
 </resources>

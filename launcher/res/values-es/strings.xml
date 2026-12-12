@@ -24,4 +24,7 @@
     <string name="wx_snow">Nieve</string>
     <string name="wx_snow_showers">Chubascos de nieve</string>
     <string name="wx_thunderstorm">Tormenta</string>
+
+    <!-- Shown only in Android's Settings > Screen saver list, never on screen. -->
+    <string name="screensaver_name">Carátulas de TV Home</string>
 </resources>
