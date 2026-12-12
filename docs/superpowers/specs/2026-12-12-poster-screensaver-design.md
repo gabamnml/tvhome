@@ -1,6 +1,6 @@
 # Poster screensaver — design
 
-Date: 2026-12-12 · Status: draft, awaiting approval
+Date: 2026-12-12 · Status: approved
 
 ## Why
 
@@ -34,7 +34,6 @@ one-poster-with-title "what to watch" mode). No titles, no text over them.
 
 ## Anti-goals (it fails even if it "works")
 
-- It burns in an OLED panel: nothing may sit still for hours.
 - It makes the box stutter or run out of memory (~1 GB free RAM). No video, no
   real blur, no full-resolution bitmaps.
 - It breaks the project's promises: dependencies, Gradle, new permissions, or a
@@ -168,8 +167,10 @@ https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2
   every minute tick, like `HomeActivity` does. `refresh()` already throttles
   itself to one request per 30 min and respects `weather_enabled`, so a dream
   running for hours keeps current weather. *(Builder-check call.)*
-- Burn-in protection: the clock block moves to a new random position inside a
-  safe area every ~60 s, with a crossfade. The posters are always moving.
+- The clock block stays **fixed** in place. The owner has no OLED screens, so
+  there is no burn-in shifting. *(Owner's decision.)*
+- **No watermarks or credits of any kind** on screen: no "Wikipedia" line, no
+  logo, nothing but the clock block and the posters. *(Owner's decision.)*
 
 ### Config (`config.xml`)
 
@@ -228,10 +229,6 @@ README's promise.
 - Exact dim and gradient values.
 - How to share the clock formatting between `HomeActivity` and the dream.
 - Which `am start` command actually starts the dream on Android 9 on this box.
-- Whether to show a tiny "Posters: Wikipedia" credit in a corner (leaning
-  towards a very small, low-contrast line, since the images are non-free and
-  served by Wikimedia).
-
 ## Verification
 
 - Build with `tools/build-install.ps1`. APK stays under ~110 KB.
