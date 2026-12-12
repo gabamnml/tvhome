@@ -16,6 +16,7 @@ Gradle, no Maven, no AndroidX, no third-party code at all. `minSdk` and
 - [D-pad behaviour](#d-pad-behaviour)
 - [The top bar](#the-top-bar)
 - [Weather](#weather)
+- [Screensaver](#screensaver)
 - [The view tree](#the-view-tree)
 - [Typography](#typography)
 
@@ -68,7 +69,11 @@ two possible forms.
 | Setting | Does |
 |---|---|
 | `grid_columns` | Columns below the dock (4) |
-| `weather_enabled` | Weather beside the clock. **The only thing in the launcher that uses the network** — set `false` and it makes no requests at all. |
+| `weather_enabled` | Weather beside the clock and in the screensaver. One of only two things that use the network (the other is `posters_enabled`). Set both `false` and tvhome makes no requests at all. |
+| `posters_enabled` | The poster mosaic behind the screensaver clock, fetched from Wikipedia at most once a day. `false` = no Wikipedia requests; the clock and a slow colour wash still show. |
+| `poster_extra_categories` | Extra Wikipedia categories to mix in, e.g. `A24 (company) films` (empty). |
+| `poster_excluded_keywords` | A film whose Wikipedia categories contain any of these words is never shown (horror, erotic, pornographic, exploitation, slasher, splatter). Empty = no filter. |
+| `poster_dim` | How dark the posters are behind the clock, 0–100 (60). |
 | `weather_fahrenheit` | °F instead of °C (false) |
 | `show_ambient_glow` | The full-screen colour wash. Focusing an app tints the whole background with a colour sampled from its banner. |
 | `backdrop_intensity` | How strong that wash is, 0–100. 25 is a whisper, 60 is bold (35) |
@@ -223,13 +228,61 @@ carefully:
 - **Failure is silent.** Offline, rate-limited, malformed JSON — the last good
   reading stays on screen. A home screen never shows an error.
 
-`INTERNET` is declared in the manifest **only** for this. Set
-`weather_enabled` to `false` and the launcher goes back to making no network
-requests whatsoever.
+`INTERNET` is declared in the manifest for this and for the screensaver's
+posters. Set `weather_enabled` and `posters_enabled` to `false` and tvhome goes
+back to making no network requests whatsoever.
 
 WMO weather codes are mapped to eleven string resources by
 `Weather.describe()`, which returns `0` for anything unknown — and then only
 the temperature is drawn, never a wrong description.
+
+---
+
+## Screensaver
+
+The debloat disables `com.google.android.backdrop`, Google's photo
+screensaver, and without it an idle box just goes black — it looks switched
+off. tvhome ships its own: `PosterDream`, a `DreamService` in the same APK.
+
+- **Foreground**: the time, the date and the weather, fixed in the bottom-left
+  corner, in the same font as the home screen. Nothing else — no credits, no
+  logos, no titles.
+- **Background**: a dimmed mosaic of indie-film posters drifting slowly
+  upward (one screen height every four minutes). Drawn by one view on a
+  `Choreographer` callback at ~30 fps; no video, no blur.
+- **Before any poster has arrived** (first run, offline, or
+  `posters_enabled=false`): the clock over a slow colour wash. Never a black
+  screen.
+
+Turn it on:
+
+```powershell
+.\screensaver.ps1 on      # saves the current settings to backup\screensaver.prev
+.\screensaver.ps1 test    # see it now
+.\screensaver.ps1 off     # put the saved settings back
+```
+
+It can also be picked by hand under Settings → Device Preferences → Screen
+saver ("TV Home posters"). When it starts is still the TV's own setting; the
+script doesn't touch it.
+
+### Where the posters come from
+
+English Wikipedia's `"<year> independent films"` categories — this year and the
+two before, worked out at run time — plus anything in
+`poster_extra_categories`. One MediaWiki API request per 20 films; no API key.
+
+- `pilicense=any` is required: without it the API returns only free images, and
+  film posters are non-free.
+- **Genre filter.** The same request returns each film's categories; any film
+  whose categories contain a word from `poster_excluded_keywords` is dropped. A
+  film whose categories didn't come back is dropped too — one we can't check
+  doesn't go on a living-room screen.
+- Up to **40 posters**, downscaled and stored as JPEGs (~1.5 MB) in the app
+  cache. A new set is built beside the old one and swapped in only when it's
+  complete, so a failed refresh keeps yesterday's mosaic.
+- Refreshed **at most once a day**, and only while the screensaver is running.
+  No alarms, no background jobs.
 
 ---
 

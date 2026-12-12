@@ -29,7 +29,9 @@ Two things that happen to go together.
 else in a grid below it. One translucent glass highlight that springs from tile
 to tile — no per-tile borders, no labels, no rows of "recommended for you". The
 only thing that reacts to focus is the background: it washes the whole screen
-with a colour sampled from the app's own banner.
+with a colour sampled from the app's own banner. When idle, its own
+screensaver shows the time and weather over a slow drift of indie-film
+posters, instead of the black screen the debloat would otherwise leave.
 
 **A debloat kit.** PowerShell scripts that snapshot the box, disable the
 telemetry/ACR/adware packages in small verified batches, and generate a restore
@@ -87,15 +89,15 @@ backdrop is a wide radial gradient, not a real blur — at TV viewing distance i
 reads the same and costs one `drawRect` per frame.
 
 The manifest declares exactly three permissions, and two of them exist only so
-the weather readout can check it is online before making one request every
-thirty minutes:
+the weather readout (one request every thirty minutes) and the screensaver's
+posters (Wikipedia, at most once a day) can check they are online and fetch:
 
 ```
 ACCESS_NETWORK_STATE    INTERNET    QUERY_ALL_PACKAGES
 ```
 
-Set `weather_enabled` to `false` in `config.xml` and the launcher makes no
-network requests at all, which is how it originally shipped.
+Set `weather_enabled` and `posters_enabled` to `false` in `config.xml` and
+tvhome makes no network requests at all, which is how it originally shipped.
 
 ---
 
@@ -169,7 +171,9 @@ Everything you are likely to change lives in **one file**:
 | `tile_corner_radius` | Banner corner radius in dp (10). The highlight derives its own radius from this so the two curves stay concentric. |
 | `spring_stiffness` / `spring_damping` | How the highlight moves. Damping below 1.0 overshoots slightly (900 / 0.78). |
 | `show_tile_labels` | App name under the focused grid tile. Off by default. |
-| `weather_enabled` | Weather beside the clock. **The only thing that uses the network.** |
+| `weather_enabled` | Weather beside the clock. Uses the network. |
+| `posters_enabled` | Posters behind the screensaver clock, from Wikipedia. Uses the network. |
+| `poster_excluded_keywords` | Genres never shown in the screensaver (horror, erotic, …). |
 | `weather_fahrenheit` | °F instead of °C. |
 
 Then rebuild:
@@ -187,7 +191,7 @@ which is the whole reason this project has no Gradle in it.
 
 | | |
 |---|---|
-| [**docs/LAUNCHER.md**](docs/LAUNCHER.md) | How the launcher behaves and why — focus, the colour wash, deterministic D-pad, the top bar, weather. |
+| [**docs/LAUNCHER.md**](docs/LAUNCHER.md) | How the launcher behaves and why — focus, the colour wash, deterministic D-pad, the top bar, weather, the screensaver. |
 | [**docs/DEBLOAT.md**](docs/DEBLOAT.md) | Every package that was disabled, what it does, and what was deliberately left alone. |
 | [**docs/BUILD.md**](docs/BUILD.md) | The Gradle-free pipeline, and the three traps that cost real time. |
 | [**docs/TROUBLESHOOTING.md**](docs/TROUBLESHOOTING.md) | Black screen, missing app, dead remote, getting the stock launcher back. |
@@ -256,6 +260,8 @@ Issues and PRs welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
 - [**ipapi.co**](https://ipapi.co) — coarse position from the public IP, cached
   for a week. Note what that means: that service sees your box's public IP. Set
   `weather_enabled=false` to opt out entirely.
+- [**Wikipedia**](https://en.wikipedia.org) — the screensaver's posters, via the
+  MediaWiki API. Set `posters_enabled=false` to opt out.
 
 App banners in the screenshots belong to their respective owners and are shown
 as they appear on the device.

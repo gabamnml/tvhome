@@ -5,6 +5,22 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+- Poster screensaver (`PosterDream`): a fixed clock, the date and the weather
+  over a slowly drifting, dimmed mosaic of recent indie-film posters from
+  Wikipedia, replacing the black screen left by disabling
+  `com.google.android.backdrop`. Refreshes at most once a day while running,
+  drops horror/adult titles by category (`poster_excluded_keywords`), keeps
+  the previous set if a refresh fails. New knobs: `posters_enabled`,
+  `poster_extra_categories`, `poster_excluded_keywords`, `poster_dim`.
+- `tools/screensaver.ps1 on|off|test|status` — points Android at it and puts
+  the original settings back.
+- `tools/test.ps1` — plain-javac tests for the pure-Java logic, no device.
+
+### Changed
+- HTTP code shared by the weather and the posters (`Net`); requests now send
+  `User-Agent: tvhome/1.1 (+repo URL)`, as Wikimedia asks.
+
 ### Planned
 - Cinema-mode pill that fires a Home Assistant scene (design settled: a second
   glass pill left of the cog, icon only, one-shot, service derived from the
@@ -12,7 +28,6 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `automation.` → `automation.trigger`; token supplied at runtime via an Intent
   extra and stored in app-private prefs, never in `config.xml`)
 - Data-driven debloat list so other devices can ship their own
-- Clock-only screensaver to replace the one that was disabled
 - Shell port of `tools/` for Linux and macOS
 
 ## [1.0.0] — 2026-10-19

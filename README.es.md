@@ -29,7 +29,10 @@ Dos cosas que resultan ir bien juntas.
 resto en una grilla abajo. Un único resaltado de vidrio translúcido que salta
 de baldosa en baldosa — sin bordes por baldosa, sin nombres, sin filas de
 "recomendado para vos". Lo único que reacciona al foco es el fondo: baña toda
-la pantalla con un color muestreado del propio banner de la app.
+la pantalla con un color muestreado del propio banner de la app. Cuando la
+caja queda inactiva, su propio protector de pantalla muestra la hora y el clima
+sobre un desfile lento de carátulas de cine indie, en vez de la pantalla negra
+que dejaría la limpieza.
 
 **Un kit de limpieza.** Scripts de PowerShell que sacan una foto del estado de
 la caja, deshabilitan los paquetes de telemetría, ACR y publicidad en tandas
@@ -88,14 +91,15 @@ segundo plano.** El fondo es un gradiente radial ancho, no un blur real — a la
 distancia a la que se mira una TV se ve igual y cuesta un `drawRect` por frame.
 
 El manifiesto declara exactamente tres permisos, y dos existen sólo para que el
-clima pueda verificar que hay red antes de hacer un pedido cada treinta minutos:
+clima (un pedido cada treinta minutos) y las carátulas del protector de pantalla
+(Wikipedia, como mucho una vez al día) puedan verificar que hay red y bajar datos:
 
 ```
 ACCESS_NETWORK_STATE    INTERNET    QUERY_ALL_PACKAGES
 ```
 
-Poné `weather_enabled` en `false` en `config.xml` y el launcher no hace ningún
-pedido de red, que es como salió originalmente.
+Poné `weather_enabled` y `posters_enabled` en `false` en `config.xml` y tvhome
+no hace ningún pedido de red, que es como salió originalmente.
 
 ---
 
@@ -170,7 +174,9 @@ Todo lo que probablemente quieras cambiar vive en **un solo archivo**:
 | `tile_corner_radius` | Radio de las esquinas de los banners, en dp (10). El resaltado deriva su propio radio de acá, así las dos curvas quedan concéntricas. |
 | `spring_stiffness` / `spring_damping` | Cómo se mueve el resaltado. Amortiguación menor a 1.0 se pasa un poco (900 / 0.78). |
 | `show_tile_labels` | Nombre de la app debajo de la baldosa enfocada. Apagado por defecto. |
-| `weather_enabled` | El clima al lado del reloj. **Lo único que usa la red.** |
+| `weather_enabled` | El clima al lado del reloj. Usa la red. |
+| `posters_enabled` | Carátulas detrás del reloj del protector de pantalla, desde Wikipedia. Usa la red. |
+| `poster_excluded_keywords` | Géneros que nunca aparecen en el protector (horror, erotic, …). |
 | `weather_fahrenheit` | °F en lugar de °C. |
 
 Después recompilá:
@@ -188,7 +194,7 @@ segundos, que es toda la razón por la que este proyecto no tiene Gradle.
 
 | | |
 |---|---|
-| [**docs/LAUNCHER.md**](docs/LAUNCHER.md) | Cómo se comporta el launcher y por qué — foco, el baño de color, D-pad determinista, la barra superior, el clima. |
+| [**docs/LAUNCHER.md**](docs/LAUNCHER.md) | Cómo se comporta el launcher y por qué — foco, el baño de color, D-pad determinista, la barra superior, el clima, el protector de pantalla. |
 | [**docs/DEBLOAT.md**](docs/DEBLOAT.md) | Cada paquete deshabilitado, qué hace, y qué se dejó intacto a propósito. |
 | [**docs/BUILD.md**](docs/BUILD.md) | El pipeline sin Gradle, y las tres trampas que costaron tiempo real. |
 | [**docs/TROUBLESHOOTING.md**](docs/TROUBLESHOOTING.md) | Pantalla negra, app que desapareció, control que no responde, cómo volver al launcher de fábrica. |
@@ -262,6 +268,8 @@ Issues y PRs bienvenidos — ver [CONTRIBUTING.md](CONTRIBUTING.md).
 - [**ipapi.co**](https://ipapi.co) — posición aproximada por IP pública,
   cacheada una semana. Ojo con lo que eso significa: ese servicio ve la IP
   pública de tu caja. Poné `weather_enabled=false` para no usarlo.
+- [**Wikipedia**](https://es.wikipedia.org) — las carátulas del protector de
+  pantalla, vía la API de MediaWiki. Poné `posters_enabled=false` para no usarla.
 
 Los banners de las apps en las capturas pertenecen a sus dueños y se muestran
 tal como aparecen en el dispositivo.

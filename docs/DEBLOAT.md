@@ -90,6 +90,10 @@ taste rather than hygiene.
 Disabling `tvlauncher` is **not optional** if you want tvhome to be HOME —
 see [the set-home-activity note](BUILD.md#setting-the-default-launcher).
 
+With `backdrop` gone the screen just goes black when idle, which makes the box
+look switched off. tvhome has its own screensaver to take its place — run
+`tools\screensaver.ps1 on` (see [Screensaver](LAUNCHER.md#screensaver)).
+
 ---
 
 ## Deliberately left alone
