@@ -45,6 +45,36 @@
     <bool name="weather_enabled">true</bool>
     <bool name="weather_fahrenheit">false</bool>
 
+    <!-- THE SCREENSAVER. Behind the clock, a slowly drifting mosaic of recent
+         indie-film posters from Wikipedia ("<year> independent films", this
+         year and the two before). Refreshed at most once a day, and only
+         while the screensaver is running. No API key, nothing to register.
+         Set false and it makes no Wikipedia requests at all; the clock and a
+         slow colour wash still show. With this AND weather_enabled false, the
+         screensaver makes no network requests at all.
+         Turn the screensaver itself on with  tools\screensaver.ps1 on       -->
+    <bool name="posters_enabled">true</bool>
+
+    <!-- More Wikipedia categories to mix in, exactly as Wikipedia names them,
+         e.g.  <item>A24 (company) films</item>                              -->
+    <string-array name="poster_extra_categories">
+    </string-array>
+
+    <!-- A film whose Wikipedia categories contain any of these words is never
+         shown. It's a living-room background. Remove every item to turn the
+         filter off. -->
+    <string-array name="poster_excluded_keywords">
+        <item>horror</item>
+        <item>erotic</item>
+        <item>pornographic</item>
+        <item>exploitation</item>
+        <item>slasher</item>
+        <item>splatter</item>
+    </string-array>
+
+    <!-- How dark the posters are behind the clock, 0-100. -->
+    <integer name="poster_dim">60</integer>
+
     <!-- Corner radius of the app banners, in dp. The glass highlight derives its
          own radius from this (tile + 8dp gap) so the two curves stay concentric
          instead of fighting each other. 0 = square corners. -->

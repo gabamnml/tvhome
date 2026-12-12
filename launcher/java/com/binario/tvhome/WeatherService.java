@@ -2,17 +2,11 @@ package com.binario.tvhome;
 
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.net.ConnectivityManager;
-import android.net.NetworkInfo;
 import android.os.Handler;
 import android.os.Looper;
 
 import org.json.JSONObject;
 
-import java.io.ByteArrayOutputStream;
-import java.io.InputStream;
-import java.net.HttpURLConnection;
-import java.net.URL;
 import java.util.Locale;
 
 /**
@@ -34,7 +28,6 @@ final class WeatherService {
 
     private static final long REFRESH_MS = 30L * 60L * 1000L;             // 30 min
     private static final long GEO_TTL_MS = 7L * 24L * 60L * 60L * 1000L;  // a week
-    private static final int TIMEOUT_MS = 8000;
 
     private static final String GEO_URL = "https://ipapi.co/json/";
     private static final String WX_URL =
@@ -67,7 +60,7 @@ final class WeatherService {
     void refresh(final Listener listener) {
         if (fetching) return;
         if (System.currentTimeMillis() - prefs.getLong("at", 0L) < REFRESH_MS) return;
-        if (!online()) return;
+        if (!Net.online(ctx)) return;
 
         fetching = true;
         new Thread(new Runnable() {
@@ -95,7 +88,7 @@ final class WeatherService {
         boolean geoStale = System.currentTimeMillis() - prefs.getLong("geo_at", 0L) > GEO_TTL_MS;
 
         if (lat == null || lon == null || geoStale) {
-            JSONObject geo = new JSONObject(get(GEO_URL));
+            JSONObject geo = new JSONObject(Net.get(GEO_URL));
             lat = String.valueOf(geo.getDouble("latitude"));
             lon = String.valueOf(geo.getDouble("longitude"));
             prefs.edit()
@@ -108,7 +101,7 @@ final class WeatherService {
 
         String unit = ctx.getResources().getBoolean(R.bool.weather_fahrenheit)
                 ? "fahrenheit" : "celsius";
-        JSONObject root = new JSONObject(get(String.format(Locale.US, WX_URL, lat, lon, unit)));
+        JSONObject root = new JSONObject(Net.get(String.format(Locale.US, WX_URL, lat, lon, unit)));
 
         JSONObject current = root.getJSONObject("current");
         JSONObject daily = root.getJSONObject("daily");
@@ -125,36 +118,5 @@ final class WeatherService {
                 .apply();
 
         return new Weather(temp, max, min, code);
-    }
-
-    private static String get(String url) throws Exception {
-        HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
-        try {
-            c.setConnectTimeout(TIMEOUT_MS);
-            c.setReadTimeout(TIMEOUT_MS);
-            c.setRequestProperty("User-Agent", "tvhome/1.0");
-            if (c.getResponseCode() != 200) {
-                throw new IllegalStateException("HTTP " + c.getResponseCode());
-            }
-            InputStream in = c.getInputStream();
-            ByteArrayOutputStream out = new ByteArrayOutputStream();
-            byte[] buf = new byte[4096];
-            int n;
-            while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
-            return out.toString("UTF-8");
-        } finally {
-            c.disconnect();
-        }
-    }
-
-    private boolean online() {
-        try {
-            ConnectivityManager cm =
-                    (ConnectivityManager) ctx.getSystemService(Context.CONNECTIVITY_SERVICE);
-            NetworkInfo active = cm != null ? cm.getActiveNetworkInfo() : null;
-            return active != null && active.isConnected();
-        } catch (Throwable t) {
-            return false;
-        }
     }
 }
