@@ -57,6 +57,12 @@ disable, which lives in one script.
 | ![Dock, Spotify focused](docs/img/home-focus-green.png) | ![Settings pill focused](docs/img/settings-pill.png) |
 | `ColorSampler` renders the banner at 32×18 and picks the most saturated pixel. | The same highlight that moves between tiles also lands on the top bar. |
 
+### Screensaver
+
+![Screensaver: clock and weather over indie-film posters](docs/img/screensaver.jpg)
+
+The time, the date and the weather stay put; the posters drift slowly upward.
+
 ### Before
 
 <table>
@@ -244,7 +250,6 @@ tvhome/
       scene to dim the lights. Design settled, implementation pending.
 - [ ] Make the debloat package list data-driven instead of hardcoded, so other
       devices can ship their own list
-- [ ] Optional clock-only screensaver, to replace the one that was disabled
 - [ ] A Linux/macOS shell port of the `tools/` scripts
 - [ ] Per-app overrides for the sampled backdrop colour
 

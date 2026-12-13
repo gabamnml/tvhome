@@ -59,6 +59,12 @@ es la lista de paquetes a deshabilitar, que vive en un solo script.
 | ![Dock con Spotify enfocado](docs/img/home-focus-green.png) | ![Píldora de ajustes enfocada](docs/img/settings-pill.png) |
 | `ColorSampler` dibuja el banner a 32×18 y elige el píxel más saturado. | El mismo resaltado que se mueve entre baldosas también aterriza en la barra superior. |
 
+### Protector de pantalla
+
+![Protector: hora y clima sobre carátulas de cine indie](docs/img/screensaver.jpg)
+
+La hora, la fecha y el clima quedan fijos; las carátulas suben lentamente.
+
 ### Antes
 
 <table>
@@ -251,8 +257,6 @@ tvhome/
       implementación pendiente.
 - [ ] Volver la lista de paquetes de debloat configurable en vez de hardcodeada,
       para que otros dispositivos puedan traer la suya
-- [ ] Protector de pantalla opcional con sólo el reloj, para reemplazar el que
-      se deshabilitó
 - [ ] Un port de los scripts de `tools/` a shell para Linux/macOS
 - [ ] Override por app del color de fondo muestreado
 
