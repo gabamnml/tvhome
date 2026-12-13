@@ -281,6 +281,12 @@ two before, worked out at run time — plus anything in
 - Up to **40 posters**, downscaled and stored as JPEGs (~1.5 MB) in the app
   cache. A new set is built beside the old one and swapped in only when it's
   complete, so a failed refresh keeps yesterday's mosaic.
+- **Gentle on Wikimedia.** Thumbnails are asked for at 330 px, one of the
+  widths Wikimedia keeps pre-rendered, and fetched one at a time with a short
+  pause. Fetched in a burst at a non-standard width, the first real run got
+  HTTP 429 for 16 of 40. A 429 now waits 2, 4, then 8 s; a fourth in a row ends
+  the refresh with whatever was saved. A poster that fails is replaced by the
+  next candidate.
 - Refreshed **at most once a day**, and only while the screensaver is running.
   No alarms, no background jobs.
 

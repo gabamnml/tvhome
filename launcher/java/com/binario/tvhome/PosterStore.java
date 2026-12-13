@@ -122,13 +122,34 @@ final class PosterStore {
         deleteTree(staging);
         if (!staging.mkdirs()) return false;
 
+        // Shuffle every candidate, not just 40: a poster that fails is replaced
+        // by the next one until 40 are saved or the list runs out.
         List<String> picks = PosterRules.pickRandom(
-                new ArrayList<String>(candidates), PosterRules.MAX_POSTERS, new Random());
+                new ArrayList<String>(candidates), candidates.size(), new Random());
         int saved = 0;
-        for (String url : picks) {
+        int throttled = 0;
+        downloads:
+        for (int i = 0; i < picks.size() && saved < PosterRules.MAX_POSTERS; i++) {
             if (cancelled) return false;
             try {
-                if (save(Net.getBytes(url), new File(staging, String.format("%02d.jpg", saved)))) saved++;
+                if (i > 0) Thread.sleep(PosterRules.PACE_MS);
+                if (save(Net.getBytes(picks.get(i)),
+                        new File(staging, String.format("%02d.jpg", saved)))) saved++;
+                throttled = 0;
+            } catch (Net.HttpError e) {
+                if (e.code != 429) {
+                    Log.d(TAG, "poster failed: " + e);
+                    continue;
+                }
+                long wait = PosterRules.throttleWaitMs(throttled++);
+                if (wait < 0) {
+                    Log.d(TAG, "Wikimedia keeps throttling; keeping " + saved);
+                    break downloads;
+                }
+                Thread.sleep(wait);
+                i--;   // same poster again
+            } catch (InterruptedException e) {
+                return false;
             } catch (Throwable t) {
                 Log.d(TAG, "poster failed: " + t);
             }

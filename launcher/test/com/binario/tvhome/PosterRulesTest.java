@@ -43,7 +43,18 @@ public final class PosterRulesTest {
         failedAttemptBacksOff();
         fetchGateIsProcessWide();
         driftKeepsMovingAfterDays();
+        throttledDownloadWaitsLongerEachTime();
         System.out.println("PASS (" + checks + " checks)");
+    }
+
+    // Wikimedia answers HTTP 429 when thumbnails are fetched too fast: wait
+    // 2 s, 4 s, 8 s, then give up (-1) and keep what was already saved.
+    static void throttledDownloadWaitsLongerEachTime() {
+        eq(2000L, PosterRules.throttleWaitMs(0), "first 429 waits 2 s");
+        eq(4000L, PosterRules.throttleWaitMs(1), "second 429 waits 4 s");
+        eq(8000L, PosterRules.throttleWaitMs(2), "third 429 waits 8 s");
+        eq(-1L, PosterRules.throttleWaitMs(3), "fourth 429 gives up");
+        check(PosterRules.PACE_MS > 0, "downloads are paced");
     }
 
     static void categoriesForLastThreeYears() {
@@ -127,7 +138,7 @@ public final class PosterRulesTest {
                 "https://en.wikipedia.org/w/api.php?",
                 "gcmtitle=Category%3A2024+independent+films", "gcmlimit=20",
                 "pilicense=any", "clshow=%21hidden", "prop=pageimages%7Ccategories",
-                "piprop=thumbnail", "pithumbsize=300", "cllimit=max",
+                "piprop=thumbnail", "pithumbsize=330", "cllimit=max",
                 "gcmtype=page", "formatversion=2", "generator=categorymembers" }) {
             check(u.contains(part), "apiUrl contains " + part + " in " + u);
         }

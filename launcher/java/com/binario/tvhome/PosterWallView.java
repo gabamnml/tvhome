@@ -6,6 +6,7 @@ import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.LinearGradient;
 import android.graphics.Paint;
+import android.graphics.RadialGradient;
 import android.graphics.RectF;
 import android.graphics.Shader;
 import android.os.Handler;
@@ -38,6 +39,7 @@ final class PosterWallView extends View {
     private final Paint tilePaint = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG);
     private final Paint dimPaint = new Paint();
     private final Paint fadePaint = new Paint();
+    private final Paint cornerPaint = new Paint();
     private final RectF dst = new RectF();
     private final Handler ui = new Handler(Looper.getMainLooper());
     private final Map<Long, Bitmap[]> rows = new HashMap<Long, Bitmap[]>();
@@ -126,6 +128,11 @@ final class PosterWallView extends View {
         // Darker towards the bottom, where the clock sits.
         fadePaint.setShader(new LinearGradient(0, h * 0.4f, 0, h,
                 0x00000000, 0xD9000000, Shader.TileMode.CLAMP));
+        // Posters are bright and busy; a shadow pooled in the bottom-left
+        // corner keeps the clock readable over any of them.
+        cornerPaint.setShader(new RadialGradient(0, h, w * 0.6f,
+                new int[] { 0xD0000000, 0x99000000, 0x00000000 },
+                new float[] { 0f, 0.5f, 1f }, Shader.TileMode.CLAMP));
     }
 
     @Override protected void onDraw(Canvas canvas) {
@@ -160,6 +167,7 @@ final class PosterWallView extends View {
                 }
             }
             canvas.drawRect(0, 0, w, h, dimPaint);
+            canvas.drawRect(0, 0, w, h, cornerPaint);
         }
         canvas.drawRect(0, 0, w, h, fadePaint);
     }

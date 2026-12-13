@@ -22,8 +22,19 @@ final class PosterRules {
     static final long TTL_MS = 24L * 60L * 60L * 1000L;
     static final long RETRY_MS = 2L * 60L * 60L * 1000L;
     static final double SCREEN_SECONDS = 240.0;          // one screen height of drift
+    static final long PACE_MS = 400L;                    // between thumbnail downloads
+    private static final int THROTTLE_RETRIES = 3;
 
     private static final AtomicBoolean FETCHING = new AtomicBoolean();
+
+    /**
+     * How long to wait after the attempt-th HTTP 429 in a row from Wikimedia
+     * (0-based): 2 s, 4 s, 8 s, then -1 to stop downloading for this refresh.
+     */
+    static long throttleWaitMs(int attempt) {
+        if (attempt < 0 || attempt >= THROTTLE_RETRIES) return -1L;
+        return 2000L << attempt;
+    }
 
     private static final String CATEGORY = "Category:";
 
@@ -124,7 +135,7 @@ final class PosterRules {
                 + "&gcmsort=timestamp&gcmdir=desc"
                 + "&gcmtitle=" + encode(category)
                 + "&prop=pageimages%7Ccategories"
-                + "&piprop=thumbnail&pithumbsize=300&pilicense=any"
+                + "&piprop=thumbnail&pithumbsize=330&pilicense=any"
                 + "&cllimit=max&clshow=%21hidden";
         return continueParams == null ? url : url + continueParams;
     }

@@ -19,6 +19,16 @@ final class Net {
 
     private Net() { }
 
+    /** A non-200 answer; code lets callers tell "slow down" (429) from the rest. */
+    static final class HttpError extends Exception {
+        final int code;
+
+        HttpError(int code) {
+            super("HTTP " + code);
+            this.code = code;
+        }
+    }
+
     static String get(String url) throws Exception {
         return new String(getBytes(url), "UTF-8");
     }
@@ -29,9 +39,8 @@ final class Net {
             c.setConnectTimeout(TIMEOUT_MS);
             c.setReadTimeout(TIMEOUT_MS);
             c.setRequestProperty("User-Agent", USER_AGENT);
-            if (c.getResponseCode() != 200) {
-                throw new IllegalStateException("HTTP " + c.getResponseCode());
-            }
+            int code = c.getResponseCode();
+            if (code != 200) throw new HttpError(code);
             InputStream in = c.getInputStream();
             ByteArrayOutputStream out = new ByteArrayOutputStream();
             byte[] buf = new byte[4096];

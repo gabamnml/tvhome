@@ -170,6 +170,7 @@ public final class PosterDream extends DreamService {
         t.setTypeface(face);
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
         t.setTextColor(color);
+        t.setShadowLayer(dp(8), 0, 0, 0xB3000000);   // lifts it off bright posters
         return t;
     }
 

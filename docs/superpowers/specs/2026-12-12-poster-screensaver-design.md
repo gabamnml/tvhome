@@ -92,7 +92,7 @@ One MediaWiki API request per category:
 https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2
   &generator=categorymembers&gcmtitle=Category:<YEAR>_independent_films
   &gcmtype=page&gcmlimit=50&gcmsort=timestamp&gcmdir=desc
-  &prop=pageimages&piprop=thumbnail&pithumbsize=300&pilicense=any
+  &prop=pageimages&piprop=thumbnail&pithumbsize=330&pilicense=any
 ```
 
 - `pilicense=any` is required. Without it the API returns free images only,
